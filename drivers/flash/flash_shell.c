@@ -823,6 +823,7 @@ static int cmd_is_bad(const struct shell *sh, size_t argc, char *argv[])
 	const struct device *flash_dev;
 	int result;
 	uint32_t addr;
+	off_t block_addr;
 	int status = FLASH_BLOCK_BAD;
 
 	result = parse_helper(sh, &argc, &argv, &flash_dev, &addr);
@@ -830,7 +831,8 @@ static int cmd_is_bad(const struct shell *sh, size_t argc, char *argv[])
 		return result;
 	}
 
-	result = flash_ex_op(flash_dev, FLASH_EX_OP_IS_BAD_BLOCK, (uintptr_t)&addr, &status);
+	block_addr = addr;
+	result = flash_ex_op(flash_dev, FLASH_EX_OP_IS_BAD_BLOCK, (uintptr_t)&block_addr, &status);
 
 	if (result == -ENOTSUP) {
 		shell_error(sh, "Device does not support checking for bad blocks");
@@ -852,13 +854,15 @@ static int cmd_mark_bad(const struct shell *sh, size_t argc, char *argv[])
 	const struct device *flash_dev;
 	int result;
 	uint32_t addr;
+	off_t block_addr;
 
 	result = parse_helper(sh, &argc, &argv, &flash_dev, &addr);
 	if (result) {
 		return result;
 	}
 
-	result = flash_ex_op(flash_dev, FLASH_EX_OP_MARK_BAD_BLOCK, (uintptr_t)&addr, NULL);
+	block_addr = addr;
+	result = flash_ex_op(flash_dev, FLASH_EX_OP_MARK_BAD_BLOCK, (uintptr_t)&block_addr, NULL);
 
 	if (result == -ENOTSUP) {
 		shell_error(sh, "Device does not support marking bad blocks");
